@@ -34,13 +34,29 @@ describe('Academic Facility Portal', () => {
     expect(screen.queryByText('Room A307 — Agile')).not.toBeInTheDocument();
   });
 
-  it('submits a booking, persists it, shows approval details, and cancels it', async () => {
+  it('shows the A401 weekly table from the Figma reference', async () => {
     const user = userEvent.setup();
     render(<App />);
 
+    await user.type(screen.getByRole('searchbox', { name: 'Search booking items' }), 'Cyber');
+    await user.click(screen.getByRole('button', { name: 'Book Room' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Classroom (A401)' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Schedule date')).toHaveValue('2026-12-13');
+    expect(screen.getByRole('columnheader', { name: '2026-12-19' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download Excel' })).toBeInTheDocument();
+    expect(screen.getByText('Replacement UKM Theater')).toBeInTheDocument();
+    expect(screen.queryByText('Christmas Lollypop 2026')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Book 2026-12-13 at 07:30' })).toBeInTheDocument();
+  });
+
+  it('submits a booking, persists it, shows approval details, and cancels it', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
     await user.click(screen.getAllByRole('button', { name: 'Book Room' })[0]);
     expect(await screen.findByRole('dialog', { name: /Laboratorium \(A106\)/ })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Book 2026-12-06 at 07:30' }));
+    await user.click(screen.getByRole('button', { name: 'Book 2026-12-13 at 07:30' }));
 
     expect(await screen.findByRole('dialog', { name: /Booking form/ })).toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: /Purpose/ }), 'Meeting');
@@ -71,5 +87,11 @@ describe('Academic Facility Portal', () => {
     await user.click(within(newBookingRow!).getByRole('button', { name: 'Cancel' }));
     expect(within(newBookingRow!).getByText('Cancelled')).toBeInTheDocument();
     expect(within(newBookingRow!).queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('ucm-booking-demo-v1') || '[]')[0].status).toBe('Cancelled');
+
+    unmount();
+    render(<App />);
+    expect(await screen.findByText('Team review')).toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
   });
 });

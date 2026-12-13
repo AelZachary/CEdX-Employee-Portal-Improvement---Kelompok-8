@@ -5,12 +5,13 @@ interface ModalProps {
   title: string;
   subtitle?: string;
   size?: 'default' | 'wide' | 'small';
+  headerContent?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   onClose: () => void;
 }
 
-export function Modal({ title, subtitle, size = 'default', actions, children, onClose }: ModalProps) {
+export function Modal({ title, subtitle, size = 'default', headerContent, actions, children, onClose }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -39,10 +40,11 @@ export function Modal({ title, subtitle, size = 'default', actions, children, on
     >
       <div className="modal__shell">
         <div className="modal__header">
-          <div>
+          <div className="modal__title">
             <h2 id={titleId}>{title}</h2>
             {subtitle && <p>{subtitle}</p>}
           </div>
+          {headerContent && <div className="modal__header-content">{headerContent}</div>}
           <div className="modal__header-actions">
             {actions}
             <button className="icon-button modal__close" type="button" onClick={onClose} aria-label="Close dialog">

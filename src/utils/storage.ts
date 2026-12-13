@@ -1,5 +1,6 @@
 import type { Booking } from '../types';
 
+// Frontend-only persistence: no API requests or backend services are used.
 const STORAGE_KEY = 'ucm-booking-demo-v1';
 
 export const loadBookings = (): Booking[] => {
