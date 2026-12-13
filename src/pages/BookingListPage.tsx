@@ -13,7 +13,7 @@ import {
 import { BookingFormModal } from '../components/BookingFormModal';
 import { FacilityCard } from '../components/FacilityCard';
 import { ScheduleModal } from '../components/ScheduleModal';
-import { demoBookings, facilities, PROJECT } from '../data/facilities';
+import { facilities, PROJECT } from '../data/facilities';
 import type { Booking, Facility, FacilityKind, SelectedSlot } from '../types';
 import { filterFacilities, type FacilityFilters } from '../utils/booking';
 
@@ -29,7 +29,6 @@ export function BookingListPage({ bookings, onCreateBooking }: BookingListPagePr
   const [filters, setFilters] = useState<FacilityFilters>(emptyFilters);
   const [selectedFacility, setSelectedFacility] = useState<Facility | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<SelectedSlot | null>(null);
-  const allBookings = useMemo(() => [...bookings, ...demoBookings], [bookings]);
 
   const typePool = facilities.filter((facility) => !filters.category || facility.kind === filters.category);
   const itemPool = typePool.filter((facility) => !filters.type || facility.type === filters.type);
@@ -149,7 +148,7 @@ export function BookingListPage({ bookings, onCreateBooking }: BookingListPagePr
       </div>
 
       {selectedFacility && !selectedSlot && (
-        <ScheduleModal facility={selectedFacility} bookings={allBookings} onClose={closeModal} onSelectSlot={setSelectedSlot} />
+        <ScheduleModal facility={selectedFacility} bookings={bookings} onClose={closeModal} onSelectSlot={setSelectedSlot} />
       )}
       {selectedFacility && selectedSlot && (
         <BookingFormModal facility={selectedFacility} slot={selectedSlot} onClose={closeModal} onBack={() => setSelectedSlot(null)} onSubmit={submitBooking} />

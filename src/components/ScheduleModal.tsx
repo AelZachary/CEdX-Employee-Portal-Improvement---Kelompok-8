@@ -1,17 +1,8 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronDown, Download } from 'lucide-react';
 import { sampleWeeks } from '../data/facilities';
 import type { Booking, Facility, SelectedSlot } from '../types';
-import {
-  addDays,
-  displayTime,
-  endTimeSlots,
-  formatDate,
-  shortDay,
-  startOfWeek,
-  timeSlots,
-  todayWita,
-} from '../utils/date';
+import { addDays, displayTime, endTimeSlots, startOfWeek, timeSlots } from '../utils/date';
 import { downloadCsv } from '../utils/csv';
 import { Modal } from './Modal';
 
@@ -46,7 +37,7 @@ export function ScheduleModal({
   onClose,
   onSelectSlot,
 }: ScheduleModalProps) {
-  const [date, setDate] = useState(selectedDate || historyBooking?.date || '2026-12-06');
+  const [date, setDate] = useState(selectedDate || historyBooking?.date || '2026-12-13');
   const [classOnly, setClassOnly] = useState(false);
   const weekStart = startOfWeek(date);
   const dates = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
@@ -78,7 +69,7 @@ export function ScheduleModal({
         return {
           busy: true,
           label: timeIndex === entry[1] ? entry[3] : '',
-          style: /^(Replacement|UKM|Training)/i.test(entry[3]) ? 'event' : 'class',
+          style: /^Replacement/i.test(entry[3]) ? 'event' : 'class',
           dim: classOnly && !isClass,
         } satisfies ScheduleCell;
       }
@@ -91,7 +82,7 @@ export function ScheduleModal({
     downloadCsv(`schedule-${facility.id}-${weekStart}.csv`, [
       ['Slot/Date', ...dates],
       ...timeSlots.map((time, index) => [
-        displayTime(time),
+        time,
         ...matrix[index].map((cell) => cell.dim ? '' : cell.label || (cell.busy ? 'Booked' : 'Available')),
       ]),
     ]);
@@ -100,42 +91,38 @@ export function ScheduleModal({
   return (
     <Modal
       title={facility.label}
-      subtitle="Weekly availability · Select an empty slot to create a booking"
       size="wide"
       onClose={onClose}
+      headerContent={
+        <label className="schedule-date">
+          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Schedule date" />
+        </label>
+      }
       actions={
-        <button className="button button--secondary button--small" type="button" onClick={exportSchedule}>
-          <Download size={15} /> Export CSV
-        </button>
+        <>
+          <label className="class-toggle">
+            <input type="checkbox" checked={classOnly} onChange={(event) => setClassOnly(event.target.checked)} />
+            <span className="class-toggle__track" aria-hidden="true"><span /></span>
+            <span>Show class only</span>
+          </label>
+          <button className="button button--primary schedule-download" type="button" onClick={exportSchedule}>
+            <Download size={17} /> Download Excel <ChevronDown size={16} />
+          </button>
+        </>
       }
     >
-      <div className="schedule-toolbar">
-        <div className="week-controls">
-          <button className="icon-button" type="button" onClick={() => setDate(addDays(date, -7))} aria-label="Previous week"><ChevronLeft size={19} /></button>
-          <label className="date-control"><CalendarDays size={17} /><input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Schedule date" /></label>
-          <button className="icon-button" type="button" onClick={() => setDate(addDays(date, 7))} aria-label="Next week"><ChevronRight size={19} /></button>
-          <button className="button button--ghost button--small" type="button" onClick={() => setDate(todayWita())}>This week</button>
-        </div>
-        <label className="checkbox-label"><input type="checkbox" checked={classOnly} onChange={(event) => setClassOnly(event.target.checked)} /> Show class only</label>
-      </div>
-
-      <div className="schedule-summary">
-        <strong>{formatDate(weekStart)} — {formatDate(addDays(weekStart, 6))}</strong>
-        <div className="schedule-legend"><span className="legend-class">Class</span><span className="legend-booking">Booked</span><span className="legend-event">Selected booking</span></div>
-      </div>
-
       <div className="table-scroll schedule-scroll">
-        <table className="schedule-table">
+        <table className="schedule-table" aria-label={`Weekly schedule for ${facility.label}`}>
           <thead>
             <tr>
-              <th scope="col">Slot / Date</th>
-              {dates.map((day) => <th scope="col" key={day}><span>{shortDay(day)}</span>{formatDate(day)}</th>)}
+              <th scope="col">Slot/Date</th>
+              {dates.map((day) => <th scope="col" key={day}>{day}</th>)}
             </tr>
           </thead>
           <tbody>
             {timeSlots.map((time, timeIndex) => (
               <tr key={time}>
-                <th scope="row">{displayTime(time)}</th>
+                <th scope="row">{time}</th>
                 {matrix[timeIndex].map((cell, dayIndex) => (
                   <td key={dates[dayIndex]}>
                     {cell.busy ? (
@@ -166,7 +153,6 @@ export function ScheduleModal({
           </tbody>
         </table>
       </div>
-      <p className="schedule-note">Available slots are shown in white. All times use Central Indonesia Time (WITA).</p>
     </Modal>
   );
 }

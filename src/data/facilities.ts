@@ -129,7 +129,7 @@ export const sampleWeeks: Record<string, ScheduleEntry[]> = {
     [3, 0, 2, 'MAN01106511 - Entrepreneurship'],
     [4, 0, 12, 'Training'],
     [1, 1, 4, 'MAN01103101 - Economics'],
-    [3, 3, 13, 'Training'],
+    [3, 4, 13, 'Training'],
     [5, 4, 6, 'UKM FDU Kristen 2026'],
     [1, 6, 9, 'MAN01103101 - Economics'],
     [2, 8, 8, ''],

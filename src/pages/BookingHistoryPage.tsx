@@ -83,11 +83,11 @@ export function BookingHistoryPage({ bookings, onNavigate, onCancelBooking }: Bo
             <label className="compact-field"><span>Project</span><select value={PROJECT} onChange={() => undefined} aria-label="History project"><option>{PROJECT}</option></select></label>
             {showDateFilter && <label className="compact-field date-filter"><span>Start Date</span><div><input type="date" value={startDate} onChange={(event) => { setStartDate(event.target.value); setCurrentPage(1); }} /><button className="icon-button" type="button" aria-label="Remove date filter" onClick={() => { setStartDate(''); setShowDateFilter(false); }}><X size={15} /></button></div></label>}
             {!showDateFilter && <button className="button button--secondary" type="button" onClick={() => setShowDateFilter(true)}><Plus size={15} /> Add Filter</button>}
-            <button className="button button--secondary" type="button" onClick={exportHistory}><Download size={16} /> Download CSV</button>
+            <button className="button button--secondary" type="button" onClick={exportHistory}><Download size={16} /> Download Excel</button>
           </form>
         </div>
 
-        <p className="history-note">Data without a filter shows the last three months of approved requests and all upcoming bookings. Add a Start Date filter to find older data.</p>
+        <p className="history-note">*) Data yang ditampilkan tanpa filter adalah data 3 bulan terakhir (sudah melalui proses approval) atau semua data ≥ hari ini. Jika ingin melihat data yang lama, silakan tambah filter Start Date.</p>
 
         <div className="table-toolbar">
           <label>Show <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setCurrentPage(1); }}><option>10</option><option>25</option><option>50</option></select> entries</label>
