@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UC Makassar · Academic Facility Portal</title>
+<style>
+  :root {
+    --navy:#121e3d; --ink:#152034; --muted:#526276;
+    --orange:#bd4f00; --blue:#0d60ff; --green:#147b51;
+    --line:#d6e0ed; --bg:#f1f3f6; --quiet:#f6f8fa;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none!important }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+    background:var(--bg); color:var(--ink); font:13px/1.45 Arial,sans-serif }
+  button,input,select,textarea { font:inherit }
+  button,select { cursor:pointer }
+  button:focus-visible,a:focus-visible,input:focus-visible,
+  select:focus-visible,textarea:focus-visible { outline:3px solid #75a9ff; outline-offset:2px }
+  a { color:inherit }
+  button { border:0; border-radius:7px; background:var(--blue); color:white;
+    padding:8px 14px; font-weight:600 }
+  button:hover { filter:brightness(.92) }
+  .text-button { padding:3px 5px; background:none; color:var(--blue) }
+  .gray { background:#57636e }
+  .teal { background:#087890 }
+  .red { background:#d52727 }
+  .green { background:var(--green) }
+  input:not([type=checkbox]),select,textarea { background:white; color:var(--ink);
+    border:1px solid var(--line); padding:8px 10px; border-radius:6px;
+    min-width:0; max-width:100% }
+  textarea { resize:vertical }
+  header { min-height:62px; background:white; display:flex; align-items:center;
+    justify-content:space-between; gap:16px; padding:10px 32px 10px 48px }
+  .brand { text-align:center; font-weight:800; color:var(--navy); line-height:1.2 }
+  .brand small { display:block; font-size:10px }
+  .head-right,.inline { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  .head-right { color:var(--navy); gap:20px }
+  .head-right input { width:255px; background:var(--quiet) }
+  .greeting { font-size:12px; text-align:right; line-height:1.25 }
+  .greeting b { color:#954200 }
+  .avatar { display:grid; place-items:center; background:#e5eaf0; width:36px; height:36px;
+    border:1px solid var(--line); border-radius:4px; color:#536179; font-weight:bold }
+  .rail { position:absolute; left:0; top:126px; overflow:hidden;
+    display:grid; background:var(--orange); border-radius:0 11px 11px 0 }
+  .rail button { background:none; border-radius:0; width:44px; height:45px; padding:0 }
+  .rail button+button { border-top:1px solid #ffffff55 }
+  main { flex:1; width:100%; padding:12px 32px 9px 64px; display:flex; flex-direction:column; gap:10px }
+  .crumb { display:flex; align-items:center; justify-content:space-between; gap:12px;
+    min-height:34px; background:#e8edf3; border-radius:7px; padding:5px 16px;
+    color:#44566c; font-size:12px }
+  .crumb select { border:0; background:transparent; padding:0; color:#944000; font-weight:700 }
+  .panel { flex:1; border:1px solid var(--line); background:white; border-radius:11px; overflow:hidden }
+  .bar { min-height:50px; background:var(--orange); color:white; padding:8px 20px;
+    display:grid; grid-template-columns:1fr minmax(120px,216px) 1fr; align-items:center; gap:12px }
+  .bar h1 { font-size:16px; margin:0 }
+  .bar input { border-radius:20px; padding:5px 12px }
+  .bar small { justify-self:end; border-radius:20px; padding:4px 14px;
+    background:white; color:var(--navy); font-weight:bold; text-align:center }
+  .list-grid { display:grid; grid-template-columns:minmax(240px,320px) minmax(0,1fr);
+    align-items:start; gap:24px; padding:20px }
+  .filters { padding:18px 20px 15px; border:1px solid var(--line); border-radius:13px }
+  .spread { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+  h2,h3,p { margin:0 }
+  h2 { font-size:17px }
+  h3 { font-size:14px }
+  .filters label { display:block; margin-top:12px; font-weight:600 }
+  .filters select { display:block; width:100%; margin:5px 0 }
+  .muted,small { font-size:12px }
+  .muted { color:var(--muted) }
+  .count,.tag { display:inline-block; padding:2px 10px; border-radius:99px;
+    font-size:11px; font-weight:600; background:#d9fbe6; color:#12623e }
+  .asset-tag { background:#e0e7ff; color:#233e82 }
+  .result-group { margin-top:15px }
+  .group-heading { margin-bottom:8px }
+  .cards { display:grid; gap:9px; max-height:216px; overflow:auto;
+    scrollbar-width:thin; padding-right:2px }
+  .card { display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:14px 18px; border:1px solid var(--line); border-radius:13px; min-height:102px }
+  .card h3,.card p { margin-bottom:4px }
+  .card button { flex:none; min-width:116px }
+  .empty { padding:18px; color:var(--muted) }
+  footer { background:white; border-top:1px solid var(--line) }
+  .support,.contact { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+    gap:8px; padding:9px 32px; font-size:11px }
+  .contact { background:var(--orange); color:white; padding-top:6px; padding-bottom:6px }
+  .social { color:var(--navy); font-weight:bold }
+  .history { padding:14px 16px }
+  .history-tools { display:grid; gap:8px; justify-items:end }
+  .history-note { color:#ab1616; font-size:11px; margin:14px 0 8px }
+  .table-scroll { overflow:auto; border:1px solid var(--line); border-radius:5px }
+  .history-table { max-height:480px; margin-top:12px }
+  table { width:100%; border-collapse:collapse; font-size:12px }
+  th,td { border:1px solid var(--line); padding:8px 9px; text-align:left; vertical-align:top }
+  th { font-weight:bold }
+  .history-table table { min-width:1080px }
+  .history-table thead th,.calendar thead th { color:white; background:var(--orange) }
+  .history-table tbody tr:nth-child(even),.approval tbody tr:nth-child(odd) { background:var(--quiet) }
+  .history-table td:last-child button { display:block; width:100%; margin-bottom:4px; padding:4px 8px }
+  dialog { color:var(--ink); width:min(1160px,95vw); max-height:calc(100dvh - 28px);
+    padding:0; border:1px solid var(--line); border-radius:12px;
+    box-shadow:0 20px 45px #0004; overflow:auto }
+  dialog::backdrop { background:#0008 }
+  dialog.form { width:min(1040px,95vw) }
+  dialog.approval { width:min(740px,95vw) }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:12px; padding:13px 24px; border-bottom:1px solid var(--line) }
+  .modal-head h2 { font-size:20px }
+  .close { color:#45546a; background:none; font-size:22px; padding:0 6px }
+  .modal-body { padding:16px 18px 18px }
+  .calendar { min-width:770px; table-layout:fixed }
+  .calendar th:first-child { width:104px }
+  .calendar tbody th { background:var(--quiet); font-weight:normal }
+  .calendar tbody td { padding:0; vertical-align:middle; height:30px }
+  .slot { display:block; width:100%; min-height:29px; border-radius:0;
+    padding:3px 5px; color:var(--ink); background:transparent; text-align:left;
+    font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  button.slot:hover { background:#e7efff }
+  .busy { background:#2c72c2; color:white }
+  .event { background:#955b00; color:white }
+  .calendar .read-only { min-height:29px }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 22px }
+  .field { display:grid; grid-template-columns:145px minmax(0,1fr); align-items:start; gap:8px }
+  .field label { padding-top:8px }
+  .field input,.field select,.field textarea { width:100%; border-color:#81bda2 }
+  .field :required:invalid { border-color:#e46f74 }
+  .wide { grid-column:1/-1 }
+  .hint { margin-top:4px; color:#176493; font-size:11px }
+  .warning { color:#bb1c1c }
+  .form-actions { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; text-align:right }
+  @media(max-width:760px) {
+    header { padding:10px 16px }
+    .head-right input,.head-icon { display:none }
+    .head-right { gap:6px }
+    main { padding:10px 12px }
+    .rail { display:none }
+    .bar { grid-template-columns:1fr 1fr; padding-inline:12px }
+    .bar small { display:none }
+    .list-grid,.form-grid { grid-template-columns:1fr }
+    .list-grid { gap:16px; padding:12px }
+    .field { grid-template-columns:106px minmax(0,1fr) }
+    .card { padding:10px; align-items:flex-start; flex-direction:column }
+    .cards { max-height:310px }
+    .support,.contact,.modal-head { padding-inline:12px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">UC MAKASSAR<small>CIPUTRA SCHOOL OF BUSINESS</small></div>
+  <div class="head-right">
+    <input id="menuSearch" type="search" placeholder="Search menu…" aria-label="Search menu">
+    <span class="head-icon" aria-hidden="true">♟　◐</span>
+    <div class="greeting"><b>Hi, Abel El Zachary</b><br>Have a wonderful day</div>
+    <div class="avatar" aria-label="Profile">AE</div>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Booking navigation">
+  <button type="button" data-page="list" aria-label="Booking List">☰</button>
+  <button type="button" data-page="history" aria-label="Booking History">★</button>
+</nav>
+
+<main>
+  <nav class="crumb" aria-label="Breadcrumb">
+    <div>ⓘ &nbsp; Transaction &nbsp;/&nbsp; Booking &nbsp;/&nbsp;
+      <select id="pageSelect" aria-label="Booking page">
+        <option value="list">Booking List</option>
+        <option value="history">Booking Histories</option>
+      </select>
+    </div>
+    <span>2026-12-09 WITA</span>
+  </nav>
+
+  <section class="panel" id="listPage">
+    <div class="bar">
+      <h1>▣ &nbsp;Booking List</h1>
+      <input id="query" placeholder="Search…" type="search" aria-label="Search booking items">
+      <small>Academic Facility Portal</small>
+    </div>
+    <div class="list-grid">
+      <form class="filters" id="filters">
+        <div class="spread"><h3>Search Filters</h3><button type="reset" class="text-button">Reset</button></div>
+        <label for="project">Project</label>
+        <select id="project"><option>Universitas Ciputra Makassar</option></select>
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="">All Categories</option>
+          <option value="room">Rooms &amp; Spaces</option>
+          <option value="asset">Non-Room Assets</option>
+        </select>
+        <p class="muted">Filter by Rooms &amp; Spaces or Non-Room Assets</p>
+        <label for="type">Item Type</label>
+        <select id="type"><option value="">All Item Types</option></select>
+        <p class="muted">Filter by item classification</p>
+        <label for="item">Item</label>
+        <select id="item"><option value="">All Items</option></select>
+        <p class="muted">Pick a specific floor or asset, or leave on All Items</p>
+      </form>
+      <div>
+        <div class="spread"><h2>Booking Results</h2><div id="counts" class="inline" aria-live="polite"></div></div>
+        <p class="muted">Organized by Room &amp; Non-Room Asset categories for Universitas Ciputra Makassar</p>
+        <div id="results"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="historyPage" hidden>
+    <div class="bar"><h1>▣ &nbsp;Booking History</h1></div>
+    <div class="history">
+      <div class="spread">
+        <button type="button" data-page="list">＋ Add new booking</button>
+        <form id="historyFilters" class="history-tools">
+          <label>Project &nbsp; =&nbsp;
+            <select><option>Universitas Ciputra Makassar</option></select>
+          </label>
+          <div class="inline">
+            <label id="historyDateLabel" hidden>Start Date <input type="date" id="historyDate"></label>
+            <button type="button" class="gray" id="addFilter">Add Filter</button>
+            <button type="submit" class="gray">Search</button>
+          </div>
+          <button type="button" class="gray" id="downloadHistory">↓ Download Excel</button>
+        </form>
+      </div>
+      <p class="history-note">*) Data yang ditampilkan tanpa filter adalah data 3 bulan terakhir (sudah melalui proses approval) atau semua data &gt;= hari ini, jika ingin melihat data yang lama silahkan tambah filter Start Date.</p>
+      <div class="spread">
+        <label>Show <select id="pageSize"><option>10</option><option>25</option><option>50</option></select> entries</label>
+        <label>Search: <input id="historySearch" type="search"></label>
+      </div>
+      <p id="historyStatus" role="status"></p>
+      <div class="table-scroll history-table">
+        <table aria-label="Booking history">
+          <thead><tr id="historyColumns"></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="support">
+    <div><b>Tech Support</b> &nbsp; <a href="tel:+628114455700">+62 811-4455-700</a></div>
+    <div class="social">Need AI support?</div>
+  </div>
+  <div class="contact">
+    <span>Universitas Ciputra Makassar · CitraLand City Losari, Makassar · (0411) 600-0800 ·
+      <a href="mailto:support@ucmakassar.ac.id">support@ucmakassar.ac.id</a></span>
+    <span>© 2026 UC Makassar — Ciputra School of Business. All rights reserved.</span>
+  </div>
+</footer>
+
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const safe = value => String(value ?? '').replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const options = entries => entries.map(([value,label]) =>
+  `<option value="${safe(value)}">${safe(label)}</option>`).join('');
+const cells = row => row.map(value => `<td>${safe(value)}</td>`).join('');
+const ROLE = 'Apprentice External Event & Venue Specialist';
+const APPROVER = 'General Affairs and Inventory Officer';
+const REQUESTER = 'Abel El Zachary - 820260144';
+const STORAGE = 'ucm-booking-demo-v1';
+
+const rooms = [
+  ['A106','Room A106 — MAN01106501 - Global Marketing Strategy','Laboratorium',1,'36 workstations · Software & media production','08:20 – 10:50','Smartboard & Audio',36],
+  ['A304','Room A304 — UNC00301008 - Agama','Classroom',3,'24 seats · Executive discussions & thesis defense','13:20 – 15:50','Dual Projector',24],
+  ['204','Room 204 — Entrepreneurship Studio','Collaboration & Studio',2,'28 seats · Venture ideation & pitching','08:30 – 11:00','Wireless Display',28],
+  ['505','Room 505 — Design Thinking Lab','Workshop & Studio',5,'32 seats · Prototyping & group workshops','10:30 – 13:00','Interactive Whiteboard',32],
+  ['A305','Room 305 — VR','Classroom',3,'28 seats · Venture ideation & pitching','08:30 – 11:00','Wireless Display',28],
+  ['A306','Room 306 — Agile','Classroom',3,'32 seats · Prototyping & group workshops','10:30 – 13:00','Interactive Whiteboard',32],
+  ['A307','Room A307 — Agile','Classroom',3,'32 seats · Prototyping & group workshops','10:30 – 13:00','Interactive Whiteboard',32],
+  ['A401','Room 401 — Cyber','Classroom',4,'32 seats · Prototyping & group workshops','10:30 – 13:00','Interactive Whiteboard',100]
+].map(([id,name,type,floor,description,time,equipment,limit]) =>
+  ({id,name,type,floor,description:`${floorLabel(floor)}, UC Tower · ${description}`,
+    time,equipment,limit,kind:'room',label:`${type} (${id})`}));
+
+const assets = [
+  ['projector','Epson Laser Projector & Wireless Mic Kit','AV & Presentation Equipment','ICT Asset Desk · Portable 4000-lumen projector + dual UHF microphones','10:00 – 14:00','AV Kit'],
+  ['car','UC Operational Car (8-Seater)','Campus Vehicles & Transport','General Affairs Fleet · Official campus trips & guest transport','','Shuttle Transport'],
+  ['camera','Sony Alpha Live-Streaming & Camera Rig','Media & Broadcast Gear','Studio & Media Desk · 4K mirrorless camera, tripod & capture card','09:00 – 15:00','Broadcast Rig'],
+  ['sound','Portable Event Sound System & Podium','Audio & Event Support','Campus Operations · Dual active speakers, mixer & lectern','12:00 – 18:00','Event Audio']
+].map(([id,name,type,description,time,equipment]) =>
+  ({id,name,type,description,time,equipment,limit:null,kind:'asset',label:name}));
+const items = [...rooms,...assets];
+
+function floorLabel(n) { return n + (['','st','nd','rd'][n] || 'th') + ' Floor'; }
+function updateOptions() {
+  const category = $('category').value;
+  const type = $('type').value;
+  const item = $('item').value;
+  const pool = items.filter(x => !category || x.kind === category);
+  $('type').innerHTML = options([['','All Item Types'],...[...new Set(pool.map(x=>x.type))].map(t=>[t,t])]);
+  if ([...$('type').options].some(o=>o.value===type)) $('type').value = type;
+  const filtered = pool.filter(x=>!$('type').value || x.type===$('type').value);
+  const floors = [...new Set(filtered.filter(x=>x.kind==='room').map(x=>x.floor))].sort((a,b)=>a-b);
+  $('item').innerHTML = options([
+    ['','All Items'],...floors.map(n=>[`floor-${n}`,floorLabel(n)]),
+    ...filtered.filter(x=>x.kind==='asset').map(x=>[x.id,x.name])
+  ]);
+  if ([...$('item').options].some(o=>o.value===item)) $('item').value = item;
+}
+function renderList() {
+  const kind=$('category').value, type=$('type').value, item=$('item').value;
+  const q=$('query').value.trim().toLowerCase();
+  let visibleRooms = rooms;
+  if (!q && !item) {
+    if (type === 'Classroom') visibleRooms=rooms.filter(x=>x.id!=='A307');
+    else if (!type && kind==='room') visibleRooms=rooms.filter(x=>!['204','505'].includes(x.id));
+    else if (!type && !kind) visibleRooms=rooms.filter(x=>!['A307','A401'].includes(x.id));
+  }
+  const found=[...visibleRooms,...assets].filter(x =>
+    (!kind || x.kind===kind) && (!type || x.type===type) &&
+    (!item || item===x.id || item===`floor-${x.floor}`) &&
+    `${x.name} ${x.type} ${x.description}`.toLowerCase().includes(q));
+  const groups=[
+    ['room','Rooms & Spaces','Classified by capacity & intended use','Rooms'],
+    ['asset','Non-Room Assets & Equipment','Grouped by equipment & transport type','Non-Room Assets']
+  ].map(([key,title,sub,count])=>({key,title,sub,count,rows:found.filter(x=>x.kind===key)}));
+  $('counts').innerHTML=groups.filter(g=>g.rows.length).map(g=>
+    `<span class="count ${g.key==='asset'?'asset-tag':''}">${g.rows.length} ${g.count}</span>`).join('');
+  $('results').innerHTML=groups.filter(g=>g.rows.length).map(g=>`
+    <section class="result-group">
+      <div class="inline group-heading"><h3>${g.key==='room'?'♙':'▣'} &nbsp;${g.title}</h3><span class="muted">${g.sub}</span></div>
+      <div class="cards" tabindex="0" aria-label="${g.title}">
+        ${g.rows.map(x=>`<article class="card">
+          <div>
+            <div class="inline"><h3>${safe(x.name)}</h3><span class="tag ${x.kind==='asset'?'asset-tag':''}">${safe(x.type)}</span></div>
+            <p class="muted">${safe(x.description)}</p>
+            <div class="inline muted">${x.time?`<span>◷ ${safe(x.time)} WITA</span>`:''}<span>□ ${safe(x.equipment)}</span></div>
+          </div>
+          <button type="button" data-book="${safe(x.id)}">${x.kind==='asset'?'Reserve Asset':'Book Room'}</button>
+        </article>`).join('')}
+      </div>
+    </section>`).join('') || '<p class="empty">No items match your filters.</p>';
+}
+$('filters').addEventListener('submit',e=>e.preventDefault());
+$('filters').addEventListener('reset',()=>{
+  $('query').value='';
+  setTimeout(()=>{ updateOptions(); renderList(); },0);
+});
+$('category').onchange=()=>{ $('type').value=''; $('item').value=''; updateOptions(); renderList(); };
+$('type').onchange=()=>{ $('item').value=''; updateOptions(); renderList(); };
+$('item').onchange=renderList;
+$('query').oninput=renderList;
+
+function showPage(page) {
+  $('listPage').hidden=page!=='list';
+  $('historyPage').hidden=page!=='history';
+  $('pageSelect').value=page;
+  if(page==='history') renderHistory();
+}
+$('pageSelect').onchange=e=>showPage(e.target.value);
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$('menuSearch').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const q=e.target.value.toLowerCase();
+  showPage(q.includes('history') || q.includes('riwayat')?'history':'list');
+});
+
+const modal=$('modal');
+let returnFocus;
+function openModal(style,title,controls,body) {
+  if(!modal.open) returnFocus=document.activeElement;
+  modal.className=style;
+  modal.innerHTML=`<div class="modal-head"><h2 id="modalTitle">${safe(title)}</h2>${controls}
+    <button class="close" type="button" aria-label="Close dialog" data-close>×</button></div>
+    <div class="modal-body">${body}</div>`;
+  modal.querySelector('[data-close]').onclick=()=>modal.close();
+  if(!modal.open) modal.showModal();
+  else modal.querySelector('[data-close]').focus();
+}
+modal.addEventListener('close',()=>{ if(returnFocus?.isConnected) returnFocus.focus(); });
+
+const times=Array.from({length:19},(_,i)=>{
+  const m=450+i*50;
+  return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}:00`;
+});
+const endTimes=[...times,'23:20:00'];
+const dateAdd=(iso,n)=>{
+  const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n);
+  return d.toISOString().slice(0,10);
+};
+const weekOf=iso=>dateAdd(iso,-new Date(iso+'T00:00:00Z').getUTCDay());
+const dayOf=iso=>new Intl.DateTimeFormat('en',{weekday:'long',timeZone:'UTC'})
+  .format(new Date(iso+'T00:00:00Z'));
+
+// [day column, first slot index, last slot index, displayed event]
+const sampleWeeks={
+  '2026-12-06':[
+    [0,0,2,'MAN01106512 - Entre…'],[2,0,0,'UNC00302027 - Menj…'],
+    [3,0,1,'MEM01302201 - Entre…'],[5,0,2,'MAN01103701 - Chan…'],
+    [6,0,2,'MAN01303602 - Budg…'],[1,1,3,'MAN01106504 - Busin…'],
+    [2,2,4,'UNC00301005 - Panc…'],[0,3,5,'Konsultasi/ Diskusi (D…'],
+    [3,3,5,'MEM01306201 - Glob…'],[5,3,4,'UNC00301007 - Indon…'],
+    [6,3,5,'MAN01303602 - Budg…'],[5,5,6,'UNC00301007 - Indon…'],
+    [0,6,8,'MAN01307301 - Innov…'],[1,7,9,'MAN01106505 - Utilizi…'],
+    [2,7,9,'UNC00302027 - Menj…'],[3,7,9,'MEM01303201 - Fina…'],
+    [5,7,9,'UNC00301007 - Indon…'],[6,8,10,'MAN01103503 - Tax'],
+    [0,9,11,'MAN01307302 - Entre…'],[3,10,12,'MEM01303203 - Curre…'],
+    [2,13,15,'MEM01303202 - Oper…']
+  ],
+  '2026-12-13':[
+    [2,0,7,'training'],[3,0,2,'MAN01106511 - Entre…'],
+    [4,0,12,'training'],[1,1,4,'MAN01103101 - Econ…'],
+    [3,3,13,'Training'],[5,4,6,'UKM FDU Kristen 202…'],
+    [1,6,9,'MAN01103101 - Econ…'],[2,8,8,''],[2,10,12,'UKM Theater 20261'],
+    [1,10,13,'Replacement UKM Th…'],[5,10,13,'UKM FDU Katolik 20261']
+  ]
+};
+
+let records;
+try { records=JSON.parse(localStorage.getItem(STORAGE)||'[]'); }
+catch { records=[]; }
+if(!Array.isArray(records)) records=[];
+function persistRecords() {
+  try { localStorage.setItem(STORAGE,JSON.stringify(records)); return true; }
+  catch { return false; }
+}
+
+const demoRows=[
+  ['UCM-2612000767','A401','Classroom (A401) (Floor 4)','2026-12-13','07:30:00','22:30:00','Christmas Lollypop 2026',100,'Other',REQUESTER],
+  ['UCM-2612000035','A305','Classroom (A305) (Floor 3)','2026-12-20','10:00:00','22:30:00','uasasadsasd',29,'UKM',REQUESTER],
+  ['UCM-2611000950','A304','Classroom (A304) (Floor 3)','2026-12-02','17:30:00','22:30:00','Penyewaan JSM',50,'Other','Denny Hogianto - 820260143'],
+  ['UCM-2611000915','A202','Meeting Room (A202) (Floor 2)','2026-12-01','13:20:00','15:50:00','TM Penyewaan Gereja YHS',20,'Other','Denny Hogianto - 820260143'],
+  ['UCM-2611000822','A702','Auditorium (A702) (Floor 7)','2026-12-05','12:30:00','15:00:00','Loading Out Al Madinah',526,'Other','Denny Hogianto - 820260143'],
+  ['UCM-2611000672','A702','Auditorium (A702) (Floor 7)','2026-11-28','07:30:00','22:30:00','Rencana Penyewaan Event Luar',526,'Other','Denny Hogianto - 820260143'],
+  ['UCM-2611000554','A204C','Meeting Room (A204C) (Floor 2)','2026-11-18','15:00:00','16:40:00','TM Penyewaan LATOA Production',7,'Other','Denny Hogianto - 820260143'],
+  ['UCM-2611000498','A401','Classroom (A401) (Floor 4)','2026-11-14','08:20:00','11:40:00','Workshop Entrepreneurship Cohort',42,'Class / Lecture','Denny Hogianto - 820260143'],
+  ['UCM-2611000412','seminar','Executive Seminar Room (Floor 4)','2026-11-10','13:20:00','15:50:00','Faculty Senate Review Meeting',18,'Meeting','Denny Hogianto - 820260143']
+].map(([no,id,item,date,start,end,need,participants,purpose,requester])=>({
+  no,id,item,date,endDate:date,day:no==='UCM-2612000767'?'Friday':dayOf(date),
+  start,end,need,participants,purpose,requester,capacity:0,equipment:'',
+  created:'2026-12-12 08:34:32',status:'Approved',demo:true
+}));
+
+function openCalendar(x,{selected='',history=null,classOnly=false}={}) {
+  const from=weekOf(selected || '2026-12-06');
+  const dates=Array.from({length:7},(_,i)=>dateAdd(from,i));
+  const entries=x.id==='A401' ? sampleWeeks[from]||[] : [];
+  const matrix=times.map((time,i)=>dates.map((date,j)=>{
+    const hit=entries.find(([day,a,b])=>day===j && i>=a && i<=b);
+    const booked=history && history.status!=='Cancelled' &&
+      date>=history.date && date<=history.endDate && time>=history.start && time<history.end;
+    if(booked && !classOnly) return {busy:true,event:true,label:time===history.start?history.need:''};
+    if(!hit) return {busy:false,label:''};
+    const classEntry=/^(MAN|MEM|UNC)/.test(hit[3]);
+    return {busy:true,event:/^Replacement/.test(hit[3]),
+      dim:classOnly&&!classEntry,label:i===hit[1]?hit[3]:''};
+  }));
+  openModal('schedule',x.label,`
+    <input id="weekDate" type="date" aria-label="Schedule date" value="${safe(selected)}">
+    <div class="inline">
+      <label><input type="checkbox" id="classOnly" ${classOnly?'checked':''}> Show class only</label>
+      <button type="button" id="exportSchedule">↓ Download Excel</button>
+    </div>`,`
+    <div class="table-scroll"><table class="calendar" aria-label="Weekly booking schedule">
+      <thead><tr><th scope="col">Slot/Date</th>${dates.map(d=>`<th scope="col">${d}</th>`).join('')}</tr></thead>
+      <tbody>${times.map((t,i)=>`<tr><th scope="row">${t}</th>${matrix[i].map((c,j)=>{
+        if(c.busy) return `<td><span class="slot ${c.dim?'':c.event?'event':'busy'}" title="${safe(c.label)}">${c.dim?'':safe(c.label)}</span></td>`;
+        if(history) return '<td class="read-only"></td>';
+        return `<td><button type="button" class="slot" data-slot="${i}:${j}" aria-label="Book ${dates[j]} at ${t}">&nbsp;</button></td>`;
+      }).join('')}</tr>`).join('')}</tbody>
+    </table></div>`);
+  $('weekDate').onchange=e=>openCalendar(x,{selected:e.target.value,history,classOnly});
+  $('classOnly').onchange=e=>openCalendar(x,{selected,history,classOnly:e.target.checked});
+  $('exportSchedule').onclick=()=>csv(`schedule-${x.id}-${from}.csv`,[
+    ['Slot/Date',...dates],...times.map((t,i)=>[t,...matrix[i].map(c=>c.dim?'':c.label|| (c.busy?'Booked':''))])
+  ]);
+  modal.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
+    const [i,j]=b.dataset.slot.split(':').map(Number);
+    openForm(x,dates[j],times[i],endTimes[i+1]);
+  });
+}
+$('results').onclick=e=>{
+  const button=e.target.closest('[data-book]');
+  if(button) openCalendar(items.find(x=>x.id===button.dataset.book));
+};
+
+function openForm(x,date,start,end) {
+  const slotOptions=endTimes.map(t=>[t,t]);
+  const dayOptions=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','All Day In Range'];
+  openModal('form',`Booking form: ${x.label}`,'',`
+    <form id="bookingForm">
+      <div class="form-grid">
+        <div class="field wide"><label for="role">Role</label><select id="role"><option>${safe(ROLE)}</option></select></div>
+        <div class="field wide"><label for="purpose">Purpose</label>
+          <select id="purpose" name="purpose" required>
+            ${options([['','- Select Purpose -'],...['Other','Class / Lecture','Meeting','UKM'].map(o=>[o,o])])}
+          </select>
+        </div>
+        <div class="field wide"><label for="participants">Participants</label>
+          <div><input id="participants" name="participants" type="number" min="1" ${x.limit?`max="${x.limit}"`:''} required>
+          ${x.limit?`<p class="hint">* Make sure the number of participants does not exceed the room capacity (${x.limit}).</p>`:''}</div>
+        </div>
+        <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="3" required></textarea></div>
+        <div class="field"><label for="equipment">Equipment</label><textarea id="equipment" name="equipment" rows="3"></textarea></div>
+        <div class="field"><label for="dateStart">Start date</label><input id="dateStart" name="date" type="date" value="${date}" required></div>
+        <div class="field"><label for="dateEnd">End date</label><input id="dateEnd" name="endDate" type="date" value="${date}" required></div>
+        <div class="field wide"><label for="day">Day</label>
+          <div><select id="day" name="day">${options(dayOptions.map(t=>[t,t]))}</select>
+          <p class="hint">* Choose “All Day In Range” to book item from start to end date.</p></div>
+        </div>
+        <div class="field"><label for="slotStart">Slot start</label><select id="slotStart" name="start">${options(slotOptions.slice(0,-1))}</select></div>
+        <div class="field"><label for="slotEnd">Slot end</label><select id="slotEnd" name="end">${options(slotOptions)}</select></div>
+      </div>
+      <p class="hint" style="margin-top:16px">Will be approved by <strong class="warning">Property Management [${APPROVER}]</strong></p>
+      <p class="warning" id="formError" role="alert"></p>
+      <div class="form-actions"><button type="submit" class="green">▣ &nbsp;Submit for Approval</button></div>
+    </form>`);
+  $('day').value=dayOf(date);
+  $('slotStart').value=start;
+  $('slotEnd').value=end;
+  $('dateStart').onchange=()=>{
+    if($('dateStart').value && $('day').value!=='All Day In Range') $('day').value=dayOf($('dateStart').value);
+  };
+  $('bookingForm').onsubmit=e=>{
+    e.preventDefault();
+    const v=Object.fromEntries(new FormData(e.currentTarget));
+    if(v.endDate<v.date || v.end<=v.start || !v.description.trim()){
+      $('formError').textContent='Check the date range, slot times, and description.';
+      return;
+    }
+    records.unshift({
+      no:`UCM-DEMO-${Date.now()}`,id:x.id,
+      item:x.label+(x.floor?` (Floor ${x.floor})`:''),
+      capacity:x.limit??0,need:v.description.trim(),requester:REQUESTER,
+      created:new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeStyle:'medium',timeZone:'Asia/Makassar'}).format(new Date()),
+      status:'Pending',...v
+    });
+    const saved=persistRecords();
+    modal.close();
+    $('historySearch').value='';
+    $('historyDate').value='';
+    showPage('history');
+    $('historyStatus').textContent=saved
+      ? 'Demo booking submitted for approval. Status: Pending.'
+      : 'Demo booking submitted for this session only.';
+    $('historySearch').focus();
+  };
+}
+
+const headings=['Booking No.','Item','Date','Day','Time','Need','Capacity','Participant','Purpose','Equipment','Facility','Requester','Action'];
+$('historyColumns').innerHTML=headings.map(h=>`<th scope="col">${h}</th>`).join('');
+const rowValues=r=>[r.no,r.item,`${r.date} – ${r.endDate}`,r.day,`${r.start} – ${r.end}`,
+  r.need,r.capacity,r.participants,r.purpose,r.equipment,'',r.requester];
+function filteredHistory() {
+  const q=$('historySearch').value.trim().toLowerCase();
+  const date=$('historyDate').value;
+  return [...records,...demoRows].filter(r=>
+    (!date || r.date>=date) && [...rowValues(r),r.status].join(' ').toLowerCase().includes(q));
+}
+function renderHistory() {
+  $('historyRows').innerHTML=filteredHistory().slice(0,Number($('pageSize').value)).map(r=>`
+    <tr>${cells(rowValues(r))}<td>
+      <button type="button" class="teal" data-approval="${safe(r.no)}">◷ History</button>
+      ${!r.demo && r.status==='Pending'?`<button type="button" class="red" data-cancel="${safe(r.no)}">Cancel</button>`:''}
+      ${!r.demo?`<small>${safe(r.status)}</small>`:''}
+    </td></tr>`).join('') || '<tr><td colspan="13">No bookings found.</td></tr>';
+}
+$('historySearch').oninput=renderHistory;
+$('pageSize').onchange=renderHistory;
+$('addFilter').onclick=()=>{ $('historyDateLabel').hidden=false; $('historyDate').focus(); };
+$('historyFilters').onsubmit=e=>{e.preventDefault();renderHistory();};
+$('downloadHistory').onclick=()=>csv('booking-history.csv',[
+  [...headings.slice(0,-1),'Status'],...filteredHistory().map(r=>[...rowValues(r),r.status])
+]);
+$('historyRows').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  const r=[...records,...demoRows].find(x=>x.no===(b.dataset.approval||b.dataset.cancel));
+  if(!r) return;
+  if(b.dataset.approval) openApproval(r);
+  else if(!r.demo && r.status==='Pending' && window.confirm('Cancel this demo booking?')){
+    r.status='Cancelled';
+    persistRecords();
+    renderHistory();
+    $('historyStatus').textContent='Demo booking cancelled.';
+  }
+};
+
+function openApproval(r) {
+  const rows=[[r.created,r.created,'Create',ROLE,r.requester.split(' - ')[0],'']];
+  if(r.status==='Approved') rows.push([r.created,'2026-12-12 12:24:54','Approved',APPROVER,'Nurul Mukhlisah','']);
+  if(r.status==='Pending') rows.push([r.created,'','Pending',APPROVER,'','Awaiting approval']);
+  if(r.status==='Cancelled') rows.push([r.created,'','Cancelled',ROLE,r.requester.split(' - ')[0],'']);
+  openModal('approval','Approval History',`<button type="button" id="bookingTable">↓ Booking Table</button>`,`
+    <div class="table-scroll"><table aria-label="Approval history"><thead><tr>
+      ${['Created Date','Approved Date','Status','Title','Creator/Approver','Reason'].map(h=>`<th scope="col">${h}</th>`).join('')}
+    </tr></thead><tbody>${rows.map(row=>`<tr>${cells(row)}</tr>`).join('')}</tbody></table></div>`);
+  $('bookingTable').onclick=()=>{
+    const x=items.find(x=>x.id===r.id)||{id:r.id,label:r.item};
+    openCalendar(x,{selected:r.date,history:r});
+  };
+}
+function csv(filename,rows) {
+  const quote=value=>{
+    let s=String(value??'');
+    if(/^[\s]*[=+@-]/.test(s)) s="'"+s;
+    return '"'+s.replaceAll('"','""')+'"';
+  };
+  const data='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+updateOptions();
+renderList();
+showPage(location.hash==='#history'?'history':'list');
+</script>
+</body>
+</html>
