@@ -72,16 +72,14 @@ export const bookingToRow = (booking: {
 }) => [
   booking.no,
   booking.item,
-  booking.date === booking.endDate
-    ? booking.date
-    : `${booking.date} – ${booking.endDate}`,
+  `${booking.date} - ${booking.endDate}`,
   booking.day,
-  `${booking.start} – ${booking.end}`,
+  `${booking.start} - ${booking.end}`,
   booking.need,
-  String(booking.capacity || '—'),
+  String(booking.capacity ?? 0),
   String(booking.participants),
   booking.purpose,
-  booking.equipment || '—',
-  'UC Makassar',
+  booking.equipment || '',
+  '',
   booking.requester,
 ];

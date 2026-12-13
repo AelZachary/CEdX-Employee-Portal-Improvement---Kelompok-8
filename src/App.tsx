@@ -20,8 +20,15 @@ const pageFromHash = (): Page => window.location.hash === '#history' ? 'history'
 export default function App() {
   const [page, setPage] = useState<Page>(pageFromHash);
   const [bookings, setBookings] = useState<Booking[]>(loadBookings);
+  const [demoStatus, setDemoStatus] = useState<Record<string, Booking['status']>>({});
   const [toast, setToast] = useState<Toast | null>(null);
-  const allBookings = useMemo(() => [...bookings, ...demoBookings], [bookings]);
+  const allBookings = useMemo(
+    () => [
+      ...bookings,
+      ...demoBookings.map((booking) => demoStatus[booking.no] ? { ...booking, status: demoStatus[booking.no] } : booking),
+    ],
+    [bookings, demoStatus],
+  );
   const pendingCount = bookings.filter((booking) => booking.status === 'Pending').length;
 
   useEffect(() => {
@@ -56,6 +63,12 @@ export default function App() {
   };
 
   const cancelBooking = (bookingNumber: string) => {
+    if (demoBookings.some((booking) => booking.no === bookingNumber)) {
+      setDemoStatus((current) => ({ ...current, [bookingNumber]: 'Cancelled' }));
+      setToast({ type: 'success', message: `Booking ${bookingNumber} has been cancelled.` });
+      return;
+    }
+
     const nextBookings = bookings.map((booking) =>
       booking.no === bookingNumber && booking.status === 'Pending'
         ? { ...booking, status: 'Cancelled' as const }
