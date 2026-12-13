@@ -78,6 +78,8 @@ const dayOf = (iso: string) =>
     new Date(`${iso}T00:00:00Z`),
   );
 
+const pendingDemoNumbers = new Set(['UCM-2612000767']);
+
 export const demoBookings: Booking[] = demoRows.map(
   ([no, id, item, date, start, end, need, participants, purpose, requester]) => ({
     no,
@@ -95,7 +97,7 @@ export const demoBookings: Booking[] = demoRows.map(
     capacity: 0,
     equipment: '',
     created: '2026-12-12 08:34:32',
-    status: 'Approved',
+    status: pendingDemoNumbers.has(no) ? 'Pending' : 'Approved',
     demo: true,
   }),
 );

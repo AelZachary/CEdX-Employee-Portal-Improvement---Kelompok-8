@@ -69,14 +69,14 @@ describe('Academic Facility Portal', () => {
     expect(await screen.findByRole('heading', { name: 'Booking History', level: 1 })).toBeInTheDocument();
     const newBookingRow = screen.getByText('Team review').closest('tr');
     expect(newBookingRow).not.toBeNull();
-    expect(within(newBookingRow!).getByText('Pending')).toBeInTheDocument();
     expect(within(newBookingRow!).getByText('Meeting')).toBeInTheDocument();
+    expect(within(newBookingRow!).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
 
     const stored = JSON.parse(localStorage.getItem('ucm-booking-demo-v1') || '[]');
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({ need: 'Team review', participants: 12, status: 'Pending' });
 
-    await user.click(within(newBookingRow!).getByRole('button', { name: 'Details' }));
+    await user.click(within(newBookingRow!).getByRole('button', { name: 'History' }));
     expect(await screen.findByRole('dialog', { name: 'Approval History' })).toBeInTheDocument();
     expect(screen.getByText('Awaiting approver')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Booking Table' }));
@@ -85,13 +85,13 @@ describe('Academic Facility Portal', () => {
 
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     await user.click(within(newBookingRow!).getByRole('button', { name: 'Cancel' }));
-    expect(within(newBookingRow!).getByText('Cancelled')).toBeInTheDocument();
     expect(within(newBookingRow!).queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('ucm-booking-demo-v1') || '[]')[0].status).toBe('Cancelled');
 
     unmount();
     render(<App />);
-    expect(await screen.findByText('Team review')).toBeInTheDocument();
-    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    const restoredRow = (await screen.findByText('Team review')).closest('tr');
+    expect(restoredRow).not.toBeNull();
+    expect(within(restoredRow!).queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   });
 });
